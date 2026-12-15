@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Cyber Adventure — Mini App</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #070b14;
+      --card: #0f172a;
+      --border: #1e293b;
+      --cyan: #22d3ee;
+      --purple: #a855f7;
+      --green: #10b981;
+      --red: #ef4444;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      margin: 0;
+      padding: 14px;
+      background: radial-gradient(circle at top, #131c31 0%, var(--bg) 70%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .header {
+      text-align: center;
+      padding: 10px 0 14px;
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 20px;
+      letter-spacing: 1px;
+      background: linear-gradient(90deg, var(--cyan), var(--purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .rank {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .stat-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+    .stat-label { font-size: 11px; color: var(--muted); }
+    .stat-val { font-size: 16px; font-weight: 700; margin-top: 3px; }
+    .hp { color: var(--green); }
+    .xp { color: var(--cyan); }
+    .coin { color: #fbbf24; }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 10px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      background: rgba(34, 211, 238, 0.08);
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .mission-tag {
+      display: inline-block;
+      font-size: 11px;
+      color: var(--cyan);
+      background: rgba(34, 211, 238, 0.12);
+      padding: 3px 8px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .title { font-size: 17px; font-weight: 700; margin: 0 0 8px; }
+    .desc { font-size: 14px; line-height: 1.45; color: #cbd5e1; margin: 0 0 14px; }
+
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #162036;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      text-align: left;
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-safe { border-left: 4px solid var(--green); }
+    .btn-risk { border-left: 4px solid var(--red); }
+    .btn-quiz { border-left: 4px solid var(--purple); }
+    .btn-primary {
+      background: linear-gradient(90deg, #0891b2, #7c3aed);
+      border: none;
+      text-align: center;
+      margin-top: 6px;
+    }
+    .log {
+      font-size: 13px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid #334155;
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+    .hidden { display: none; }
+    .item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .item-row:last-child { border-bottom: none; }
+    .small-btn {
+      background: #1e293b;
+      color: var(--cyan);
+      border: 1px solid var(--cyan);
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>CYBER ADVENTURE</h1>
+    <div class="rank" id="rankText">🎓 Cadet • 0/20 Missiya</div>
+  </div>
+
+  <div class="stats">
+    <div class="stat-box">
+      <div class="stat-label">❤️ HP (Jon)</div>
+      <div class="stat-val hp" id="hpVal">100/100</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">⚡ XP</div>
+      <div class="stat-val xp" id="xpVal">0</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">🪙 Cyber Coin</div>
+      <div class="stat-val coin" id="coinVal">20</div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" id="tabMission" onclick="switchTab('mission')">🎯 Missiya</button>
+    <button class="tab-btn" id="tabShop" onclick="switchTab('shop')">🛒 Do'kon</button>
+    <button class="tab-btn" id="tabInv" onclick="switchTab('inv')">🎒 Inventar</button>
+  </div>
+
+  <div id="logBox" class="log hidden"></div>
+
+  <div id="viewMission" class="card"></div>
+
+  <div id="viewShop" class="card hidden">
+    <h3 class="title">🛒 Cyber Shop</h3>
+    <div class="item-row">
+      <div>
+        <div><b>💉 Nano-Medkit (+40 HP)</b></div>
+        <div class="rank">Inventarga qo'shiladi</div>
+      </div>
+      <button class="small-btn" onclick="buyItem('medkit', 15)">15 Coin</button>
+    </div>
+    <div class="item-row">
+      <div>
+        <div><b>🛡️ Firewall Qalqoni</b></div>
+        <div class="rank">Keyingi 1 zarbani to'sadi</div>
+      </div>
+      <button class="small-btn" onclick="buyItem('shield', 30)">30 Coin</button>
+    </div>
+    <div class="item-row">
+      <div>
+        <div><b>📡 Signal Skaneri</b></div>
+        <div class="rank">Har missiyada +15 Coin & +20 XP</div>
+      </div>
+      <button class="small-btn" onclick="buyItem('scanner', 40)">40 Coin</button>
+    </div>
+    <div class="item-row">
+      <div>
+        <div><b>⚡ Max HP +25</b></div>
+        <div class="rank">Maksimal jonni oshiradi</div>
+      </div>
+      <button class="small-btn" onclick="buyItem('maxhp', 35)">35 Coin</button>
+    </div>
+  </div>
+
+  <div id="viewInv" class="card hidden">
+    <h3 class="title">🎒 Agent Inventari</h3>
+    <div id="invContent"></div>
+    <button class="btn btn-primary" style="margin-top:12px" onclick="resetGame()">🔄 O'yinni qayta boshlash</button>
+  </div>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    const MISSIONS = [
+      { n: 1, t: "Kampus Wi-Fi signali", s: "Cyber University yerto'lasidan noma'lum paketlar chiqmoqda.", safe: "🔍 ARP jadvalini tekshirish (+15 Coin)", risk: "⚡ Ochiq portga ulanish (-25 HP, +25 Coin)", rhp: -25, sc: 15, rc: 25, sxp: 25, rxp: 35, q: "Shifrlanmagan Wi-Fi qaysi xavfni oshiradi?", opts: ["Trafikni tutib olish (Sniffing)", "Ekran yorqinligini", "Klaviatura qulfini"], ans: 0 },
+      { n: 2, t: "Yerto'la server eshigi", s: "RFID qulfli og'ir server eshigi oldidasiz.", safe: "🔑 Kalit-karta bilan kirish (+20 Coin)", risk: "🛠️ Qulfni kuch bilan buzish (-30 HP, +35 Coin)", rhp: -30, sc: 20, rc: 35, sxp: 30, rxp: 45, q: "SSH standart holatda qaysi portda ishlaydi?", opts: ["22-port", "80-port", "53-port"], ans: 0 },
+      { n: 3, t: "Firewall qoidalari", s: "Ekranda tarmoq filtri qoidalari ko'rinmoqda.", safe: "📜 ALLOW loglarni o'qish (+20 Coin)", risk: "💣 Firewallni vaqtincha o'chirish (-35 HP, +40 Coin)", rhp: -35, sc: 20, rc: 40, sxp: 35, rxp: 55, q: "HTTPS standart porti qaysi?", opts: ["443-port", "21-port", "25-port"], ans: 0 },
+      { n: 4, t: "Shubhali cron vazifa", s: "Har 5 daqiqada ishlaydigan yashirin skript topildi.", safe: "🔬 Izolyatsiyada tekshirish (+25 Coin)", risk: "▶️ Root bilan darrov ishga tushirish (-40 HP, +45 Coin)", rhp: -40, sc: 25, rc: 45, sxp: 40, rxp: 65, q: "Linuxda fayl egasini qaysi buyruq o'zgartiradi?", opts: ["chown", "ping", "mkdir"], ans: 0 },
+      { n: 5, t: "DNS keshni tekshirish", s: "Domen nomlari boshqa IPga yo'naltirilmoqda.", safe: "🌐 DNS javoblarini solishtirish (+25 Coin)", risk: "📡 Tashqi proksiga burish (-30 HP, +45 Coin)", rhp: -30, sc: 25, rc: 45, sxp: 45, rxp: 60, q: "DNS nimani nimaga aylantiradi?", opts: ["Domenni IP manzilga", "Rasmni videoga", "Batareyani quvvatga"], ans: 0 },
+      { n: 6, t: "Shifrlangan arxiv", s: "Serverda backup_2026.tar.enc fayli turibdi.", safe: "🗝️ Logdan kalit parchasini yig'ish (+30 Coin)", risk: "🔥 Tezkor brute-force urish (-35 HP, +50 Coin)", rhp: -35, sc: 30, rc: 50, sxp: 50, rxp: 70, q: "Parollar bazada qanday saqlanishi kerak?", opts: ["Hash va salt bilan", "Ochiq matnda", "Rasm ko'rinishida"], ans: 0 },
+      { n: 7, t: "IDS / IPS detektori", s: "Tarmoq detektori shubhali oqimni kuzatmoqda.", safe: "🐢 Kichik paketlar bilan o'tish (+30 Coin)", risk: "🚀 Paketlarni bir zumda yuborish (-45 HP, +55 Coin)", rhp: -45, sc: 30, rc: 55, sxp: 55, rxp: 80, q: "2FA nima uchun kerak?", opts: ["Qo'shimcha himoya qatlami uchun", "Internet tezligi uchun", "Ekranni o'chirish uchun"], ans: 0 },
+      { n: 8, t: "Ma'lumotlar bazasi porti", s: "Ichki tarmoqda SQL server aniqlandi.", safe: "🔎 READ-ONLY so'rov yuborish (+35 Coin)", risk: "🧨 Filtrlanmagan so'rov sinash (-40 HP, +60 Coin)", rhp: -40, sc: 35, rc: 60, sxp: 60, rxp: 80, q: "SQL Injectiondan qanday himoyalaniladi?", opts: ["Prepared Statements bilan", "Admin huquqi berish bilan", "Parolni qisqartirish bilan"], ans: 0 },
+      { n: 9, t: "TLS Sertifikati", s: "Ichki xizmat sertifikati shubhali ko'rinmoqda.", safe: "🔐 Sertifikat imzosini tekshirish (+35 Coin)", risk: "⚠️ Xatoni e'tiborsiz qoldirish (-35 HP, +55 Coin)", rhp: -35, sc: 35, rc: 55, sxp: 65, rxp: 75, q: "TLS sertifikati nimani ta'minlaydi?", opts: ["Shifrlash va server haqiqiyligini", "Kompyuter sovishini", "Fayl arxivlashni"], ans: 0 },
+      { n: 10, t: "10-Bosqich: Nazorat markazi", s: "Markaziy kommutator tuguniga yetib keldingiz!", safe: "🧭 VLANlarni bosqichma-bosqich tekshirish (+50 Coin)", risk: "💥 Trunk portni to'liq skanerlash (-45 HP, +75 Coin)", rhp: -45, sc: 50, rc: 75, sxp: 80, rxp: 100, q: "Subnet mask nima vazifa bajaradi?", opts: ["Tarmoq va xost qismlarini ajratadi", "Ekran o'lchamini o'zgartiradi", "Ovozni boshqaradi"], ans: 0 },
+      { n: 11, t: "API kaliti siri", s: "Konfiguratsiyada test API kaliti topildi.", safe: "🧪 Test endpointiga so'rov yuborish (+40 Coin)", risk: "🔑 Production APIga yuborish (-40 HP, +65 Coin)", rhp: -40, sc: 40, rc: 65, sxp: 75, rxp: 95, q: "HTTP 401 kodi nimani bildiradi?", opts: ["Autentifikatsiya talab qilinadi", "Sahifa topilmadi", "Disk to'lgan"], ans: 0 },
+      { n: 12, t: "Xotira dump tahlili", s: "Jarayon dump faylida token yashirilgan.", safe: "🔬 Stringlar bo'yicha qidirish (+45 Coin)", risk: "⚡ Jonli xotirani majburiy o'qish (-40 HP, +70 Coin)", rhp: -40, sc: 45, rc: 70, sxp: 80, rxp: 100, q: "C++ da pointer qaysi belgi bilan yoziladi?", opts: ["*", "#", "@"], ans: 0 },
+      { n: 13, t: "Konteyner izolyatsiyasi", s: "Docker konteynerida volume sozlamasi aniqlandi.", safe: "📦 Ruxsat etilgan papkani tekshirish (+45 Coin)", risk: "🧱 Host ildiziga chiqishga urinish (-45 HP, +75 Coin)", rhp: -45, sc: 45, rc: 75, sxp: 85, rxp: 105, q: "Konteynerlashning asosiy maqsadi nima?", opts: ["Ilovani izolyatsiyalangan muhitda ishlatish", "Simni uzaytirish", "Rangni o'zgartirish"], ans: 0 },
+      { n: 14, t: "Phishing domening izi", s: "Universitet nomiga o'xshash soxta domen topildi.", safe: "🕵️ WHOIS va DNSni solishtirish (+50 Coin)", risk: "🎣 Soxta sahifaga test yuborish (-35 HP, +70 Coin)", rhp: -35, sc: 50, rc: 70, sxp: 90, rxp: 100, q: "Phishingni qanday payqash mumkin?", opts: ["Shoshilinch qo'rquv va soxta havola orqali", "12 soatlik vaqt orqali", "Sichqoncha tugmasi orqali"], ans: 0 },
+      { n: 15, t: "Reverse Shell signali", s: "Tashqariga chiquvchi noodatiy ulanish payqaldi.", safe: "📊 PID va soketni tekshirish (+50 Coin)", risk: "🔌 Portni keskin uzib qayta ochish (-45 HP, +80 Coin)", rhp: -45, sc: 50, rc: 80, sxp: 95, rxp: 115, q: "TCP ulanish o'rnatish jarayoni qanday ataladi?", opts: ["3-way handshake", "3-step boot", "3-key lock"], ans: 0 },
+      { n: 16, t: "Backup ombori", s: "Zaxira nusxalar bo'limi ochildi.", safe: "📁 Checksum tekshirib fayl olish (+55 Coin)", risk: "📦 Katta arxivni darrov ko'chirish (-40 HP, +80 Coin)", rhp: -40, sc: 55, rc: 80, sxp: 100, rxp: 115, q: "Fayl yaxlitligini tekshirish uchun nima ishlatiladi?", opts: ["SHA-256 / checksum", "Katta harflar", "Ikonka rangi"], ans: 0 },
+      { n: 17, t: "Kripto-modul kaliti", s: "Maxfiy modul ichida shifr kaliti bor.", safe: "🔍 Xotirada qisqa tahlil qilish (+60 Coin)", risk: "🔓 Modulni to'g'ridan-to'g'ri patch qilish (-50 HP, +90 Coin)", rhp: -50, sc: 60, rc: 90, sxp: 105, rxp: 130, q: "Simmetrik shifrlashda nechta kalit ishlatiladi?", opts: ["Bitta umumiy kalit", "Faqat 0", "Kalit ishlatilmaydi"], ans: 0 },
+      { n: 18, t: "SOC kuzatuv markazi", s: "Operatorlar loglarni tekshirish arafasida.", safe: "🧹 Izni tabiiy loglar bilan yopish (+65 Coin)", risk: "🚨 Barcha loglarni bir zumda o'chirish (-50 HP, +95 Coin)", rhp: -50, sc: 65, rc: 95, sxp: 110, rxp: 135, q: "SOC asosiy vazifasi nima?", opts: ["Kiber-hodisalarni aniqlash va javob berish", "Mebel yig'ish", "Printer tuzatish"], ans: 0 },
+      { n: 19, t: "Yadro (Kernel) darvozasi", s: "Yadro moduliga kirish eshigi oldidasiz.", safe: "🧭 Syscall orqali ehtiyotkor o'tish (+70 Coin)", risk: "⚡ Modulni force load qilish (-55 HP, +105 Coin)", rhp: -55, sc: 70, rc: 105, sxp: 120, rxp: 150, q: "Foydalanuvchi va apparat o'rtasidagi vositachi nima?", opts: ["Yadro (Kernel)", "Sichqoncha gilami", "Brauzer tarixi"], ans: 0 },
+      { n: 20, t: "20-Missiya: Cyber Core Yakuni", s: "CYBER CORE markaziy serveri! Kampusda muvozanatni tiklang!", safe: "🛡️ Xavfsiz patch o'rnatish (+100 Coin)", risk: "🔥 Overclock yakuniy zarba (-40 HP, +130 Coin)", rhp: -40, sc: 100, rc: 130, sxp: 150, rxp: 180, q: "Zero Trust tamoyili nimaga asoslanadi?", opts: ["Hech kimga avtomatik ishonmaslik, har safar tekshirish", "Parolsiz kirish", "Tekshiruvlarni o'chirish"], ans: 0 }
+    ];
+
+    const STORAGE_KEY = "cyber_adventure_save_v1";
+    let state = loadState();
+    let quizMode = false;
+
+    function defaultState() {
+      return {
+        hp: 100,
+        maxHp: 100,
+        xp: 0,
+        coins: 20,
+        idx: 0,
+        done: 0,
+        inv: { medkit: 1, shield: false, scanner: false }
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? { ...defaultState(), ...JSON.parse(raw) } : defaultState();
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function getRank(xp) {
+      if (xp >= 1200) return "👑 Cyber Architect";
+      if (xp >= 700) return "🕶️ Shadow Operator";
+      if (xp >= 300) return "💻 Net Runner";
+      return "🎓 Cadet";
+    }
+
+    function showLog(msg) {
+      const box = document.getElementById("logBox");
+      box.innerHTML = msg;
+      box.classList.remove("hidden");
+    }
+
+    function switchTab(tab) {
+      ["Mission", "Shop", "Inv"].forEach(name => {
+        document.getElementById("view" + name).classList.add("hidden");
+        document.getElementById("tab" + name).classList.remove("active");
+      });
+      if (tab === "mission") {
+        document.getElementById("viewMission").classList.remove("hidden");
+        document.getElementById("tabMission").classList.add("active");
+      } else if (tab === "shop") {
+        document.getElementById("viewShop").classList.remove("hidden");
+        document.getElementById("tabShop").classList.add("active");
+      } else {
+        document.getElementById("viewInv").classList.remove("hidden");
+        document.getElementById("tabInv").classList.add("active");
+        renderInv();
+      }
+    }
+
+    function updateHeader() {
+      document.getElementById("hpVal").textContent = `${state.hp}/${state.maxHp}`;
+      document.getElementById("xpVal").textContent = state.xp;
+      document.getElementById("coinVal").textContent = state.coins;
+      document.getElementById("rankText").textContent = `${getRank(state.xp)} • ${state.done}/20 Missiya`;
+    }
+
+    function renderMission() {
+      updateHeader();
+      const box = document.getElementById("viewMission");
+
+      if (state.hp <= 0) {
+        box.innerHTML = `
+          <span class="mission-tag" style="color:#ef4444">TIZIM O'CHDI</span>
+          <h3 class="title">HP 0 ga tushdi!</h3>
+          <p class="desc">Inventarda Nano-Medkit bo'lsa tiklanishingiz yoki o'yinni qayta boshlashingiz mumkin.</p>
+          ${state.inv.medkit > 0 ? `<button class="btn btn-safe" onclick="useMedkit()">💉 Nano-Medkit ishlatish (qoldi: ${state.inv.medkit})</button>` : ""}
+          <button class="btn btn-primary" onclick="resetGame()">🔄 Qayta boshlash</button>
+        `;
+        return;
+      }
+
+      if (state.idx >= MISSIONS.length) {
+        box.innerHTML = `
+          <span class="mission-tag">🏆 YAKUNLANDI</span>
+          <h3 class="title">Barcha 20 missiya bajarildi!</h3>
+          <p class="desc">Unvon: <b>${getRank(state.xp)}</b><br>Jami XP: <b>${state.xp}</b> | Jami Coin: <b>${state.coins}</b></p>
+          <button class="btn btn-primary" onclick="sendResultToBot()">📤 Natijani botga yuborish</button>
+          <button class="btn" style="text-align:center" onclick="resetGame()">🔄 Yangi o'yin boshlash</button>
+        `;
+        return;
+      }
+
+      const m = MISSIONS[state.idx];
+      if (quizMode) {
+        const optsHtml = m.opts.map((o, i) =>
+          `<button class="btn btn-quiz" onclick="answerQuiz(${i})">• ${o}</button>`
+        ).join("");
+        box.innerHTML = `
+          <span class="mission-tag">🧠 KIBER-SAVOL • ${m.n}/20</span>
+          <h3 class="title">${m.t}</h3>
+          <p class="desc">${m.q}</p>
+          ${optsHtml}
+          <button class="btn" style="text-align:center" onclick="quizMode=false;renderMission()">⬅️ Orqaga</button>
+        `;
+        return;
+      }
+
+      box.innerHTML = `
+        <span class="mission-tag">MISSIYA ${m.n}/20</span>
+        <h3 class="title">${m.t}</h3>
+        <p class="desc">${m.s}</p>
+        <button class="btn btn-safe" onclick="playAction('safe')">${m.safe}</button>
+        <button class="btn btn-risk" onclick="playAction('risk')">${m.risk}</button>
+        <button class="btn btn-quiz" onclick="quizMode=true;renderMission()">🧠 Kiber-savolni yechish (+45 Coin)</button>
+      `;
+    }
+
+    function playAction(type) {
+      const m = MISSIONS[state.idx];
+      let hpDelta = type === "risk" ? m.rhp : 0;
+      let coins = type === "risk" ? m.rc : m.sc;
+      let xp = type === "risk" ? m.rxp : m.sxp;
+      let note = "";
+
+      if (state.inv.scanner) {
+        coins += 15;
+        xp += 20;
+        note += " 📡 Skaner: +15 Coin, +20 XP.";
+      }
+      if (hpDelta < 0 && state.inv.shield) {
+        state.inv.shield = false;
+        hpDelta = 0;
+        note += " 🛡️ Firewall Qalqoni zarbani to'sdi!";
+      }
+
+      state.hp = Math.max(0, Math.min(state.maxHp, state.hp + hpDelta));
+      state.coins += coins;
+      state.xp += xp;
+
+      if (state.hp > 0) {
+        state.idx += 1;
+        state.done += 1;
+        showLog(`✅ <b>${m.n}-Missiya bajarildi!</b> +${coins} Coin, +${xp} XP.${note}`);
+      } else {
+        showLog(`💥 <b>Zarba kuchli bo'ldi!</b> HP 0 ga tushdi.`);
+      }
+      saveState();
+      renderMission();
+    }
+
+    function answerQuiz(choice) {
+      const m = MISSIONS[state.idx];
+      quizMode = false;
+      if (choice === m.ans) {
+        let coins = 45 + (state.inv.scanner ? 15 : 0);
+        let xp = 60 + (state.inv.scanner ? 20 : 0);
+        state.coins += coins;
+        state.xp += xp;
+        state.idx += 1;
+        state.done += 1;
+        showLog(`🧠 <b>To'g'ri javob!</b> +${coins} Coin, +${xp} XP.`);
+      } else {
+        let dmg = -20;
+        if (state.inv.shield) {
+          state.inv.shield = false;
+          dmg = 0;
+          showLog(`❌ Noto'g'ri javob, lekin 🛡️ <b>Firewall Qalqoni</b> zarbani to'sdi!`);
+        } else {
+          state.hp = Math.max(0, state.hp + dmg);
+          showLog(`❌ <b>Noto'g'ri javob!</b> -20 HP zarar yetdi.`);
+        }
+      }
+      saveState();
+      renderMission();
+    }
+
+    function buyItem(item, cost) {
+      if (state.coins < cost) {
+        showLog(`⚠️ Yetarli <b>Cyber Coin</b> yo'q (${cost} Coin kerak).`);
+        return;
+      }
+      if (item === "shield" && state.inv.shield) {
+        showLog("🛡️ Firewall Qalqoni allaqachon faol!");
+        return;
+      }
+      if (item === "scanner" && state.inv.scanner) {
+        showLog("📡 Signal Skaneri allaqachon sotib olingan!");
+        return;
+      }
+      state.coins -= cost;
+      if (item === "medkit") state.inv.medkit += 1;
+      if (item === "shield") state.inv.shield = true;
+      if (item === "scanner") state.inv.scanner = true;
+      if (item === "maxhp") {
+        state.maxHp += 25;
+        state.hp += 25;
+      }
+      saveState();
+      updateHeader();
+      showLog(`🛒 Xarid muvaffaqiyatli! Qolgan balans: <b>${state.coins} Cyber Coin</b>.`);
+    }
+
+    function renderInv() {
+      const box = document.getElementById("invContent");
+      box.innerHTML = `
+        <div class="item-row">
+          <div>💉 Nano-Medkit: <b>${state.inv.medkit} dona</b></div>
+          ${state.inv.medkit > 0 && state.hp < state.maxHp ? `<button class="small-btn" onclick="useMedkit()">Ishlatish</button>` : ""}
+        </div>
+        <div class="item-row"><div>🛡️ Firewall Qalqoni</div><div><b>${state.inv.shield ? "Faol ✅" : "Yo'q ❌"}</b></div></div>
+        <div class="item-row"><div>📡 Signal Skaneri</div><div><b>${state.inv.scanner ? "Faol ✅" : "Yo'q ❌"}</b></div></div>
+      `;
+    }
+
+    function useMedkit() {
+      if (state.inv.medkit <= 0) return;
+      state.inv.medkit -= 1;
+      state.hp = Math.min(state.maxHp, state.hp + 40);
+      saveState();
+      updateHeader();
+      renderInv();
+      renderMission();
+      showLog(`💉 <b>Nano-Medkit</b> ishlatildi! Joriy HP: <b>${state.hp}/${state.maxHp}</b>.`);
+    }
+
+    function sendResultToBot() {
+      if (tg) {
+        tg.sendData(JSON.stringify({
+          xp: state.xp,
+          coins: state.coins,
+          done: state.done,
+          rank: getRank(state.xp)
+        }));
+      }
+    }
+
+    function resetGame() {
+      state = defaultState();
+      quizMode = false;
+      saveState();
+      showLog("🔄 O'yin yangilandi!");
+      switchTab("mission");
+      renderMission();
+    }
+
+    renderMission();
+  </script>
+</body>
+</html>
