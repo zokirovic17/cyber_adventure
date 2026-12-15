@@ -1,0 +1,951 @@
+
+[12/12/2026 10:48 PM] Isoyev Bekzod: <!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GlobalTour & Guides — Milliy va Xalqaro Sayohat</title>
+  <style>
+    :root {
+      --bg: #f8f4ec;
+      --card: #fffdf9;
+      --ink: #17252a;
+      --muted: #556268;
+      --primary: #0f5c6e;
+      --primary-dark: #093f4c;
+      --accent: #c88a2b;
+      --accent-soft: #f6ebd4;
+      --border: #e4dac7;
+      --success: #1b6b4b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(200, 138, 43, 0.12), transparent 34%),
+        radial-gradient(circle at 88% 18%, rgba(15, 92, 110, 0.11), transparent 38%),
+        linear-gradient(180deg, #fbf8f2 0%, #f4eee2 100%);
+      color: var(--ink);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    /* Milliy bezak chizig'i */
+    .national-strip {
+      height: 7px;
+      background: repeating-linear-gradient(
+        90deg,
+        #0f5c6e 0px,
+        #0f5c6e 24px,
+        #c88a2b 24px,
+        #c88a2b 40px,
+        #1b6b4b 40px,
+        #1b6b4b 64px,
+        #c88a2b 64px,
+        #c88a2b 80px
+      );
+    }
+
+    header {
+      background: linear-gradient(125deg, #0b3d4a 0%, #115e6f 58%, #1b6b4b 100%);
+      color: #fff;
+      padding: 20px 24px 36px;
+      position: relative;
+      border-bottom: 3px solid var(--accent);
+    }
+
+    .topbar {
+      max-width: 1120px;
+      margin: 0 auto 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1.5px solid rgba(246, 213, 148, 0.65);
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+    }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .brand-sub {
+      font-size: 12.5px;
+      color: #e8f3f5;
+      opacity: 0.92;
+    }
+
+    .lang-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 6px 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+    }
+
+    .lang-box label {
+      font-size: 13px;
+      color: #f8e8c8;
+      font-weight: 600;
+    }
+
+    select, input {
+      font-family: inherit;
+      font-size: 14.5px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      padding: 10px 14px;
+      background: #fff;
+      color: var(--ink);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    select:focus, input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 92, 110, 0.14);
+    }
+
+    .lang-box select {
+      background: #fffdf9;
+      border-color: transparent;
+      padding: 7px 12px;
+      font-weight: 600;
+    }
+
+    .hero {
+      max-width: 1120px;
+      margin: 0 auto;
+      text-align: center;
+      padding: 8px 10px 12px;
+    }
+
+    .hero h1 {
+      font-size: clamp(24px, 4vw, 38px);
+      font-weight: 800;
+      margin-bottom: 10px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+    }
+
+    .hero p {
+      max-width: 720px;
+      margin: 0 auto 22px;
+      font-size: 15.5px;
+      color: #edf7f8;
+    }
+
+    /* Shahar va qit'a tanlash + Kirish nuqtasi paneli */
+    .entry-selector-card {
+      max-width: 980px;
+      margin: -22px auto 28px;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-top: 4px solid var(--accent);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 12px 28px rgba(23, 37, 42, 0.08);
+      position: relative;
+      z-index: 5;
+    }
+
+    .selector-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      text-align: left;
+    }
+
+    .field-group span {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 11px;
+      padding: 11px 18px;
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s, background 0.2s, opacity 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-enter {
+      background: linear-gradient(135deg, var(--accent) 0%, #b37318 100%);
+      color: #fff;
+      min-height: 44px;
+      box-shadow: 0 6px 16px rgba(200, 138, 43, 0.28);
+    }
+
+    .btn-enter:hover {
+      background: linear-gradient(135deg, #d59534 0%, #9d6310 100%);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1.5px solid var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-outline:hover {
+      background: rgba(15, 92, 110, 0.08);
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 20px 56px;
+    }
+
+    /* Kirish nuqtasi ochilgandagi batafsil joy sahifasi */
+    .place-detail-panel {
+      display: none;
+      background: var(--card);
+      border: 2px solid var(--accent);
+      border-radius: 22px;
+      padding: 24px;
+      margin-bottom: 36px;
+      box-shadow: 0 16px 34px rgba(15, 92, 110, 0.12);
+      animation: fadeIn 0.25s ease;
+    }
+
+    .place-detail-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .detail-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      padding-bottom: 16px;
+      margin-bottom: 18px;
+      border-bottom: 1.5px dashed var(--border);
+    }
+
+    .detail-tag {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: #8b580c;
+      font-weight: 700;
+      font-size: 12.5px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .detail-title {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .detail-price-box {
+      text-align: right;
+      background: #f2f8f9;
+      border: 1px solid #cfe3e7;
+      padding: 10px 16px;
+      border-radius: 14px;
+    }
+
+    .detail-price-box strong {
+      display: block;
+      font-size: 22px;
+      color: var(--primary);
+    }
+
+    /* Rasmlar galereyasi (3 ta sahna rasmi har bir joy uchun) */
+    .visual-gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .visual-frame {
+      border-radius: 16px;
+      padding: 22px 16px;
+      text-align: center;
+      border: 1.5px solid var(--border);
+      background: linear-gradient(145deg, #fffdf8 0%, #f3ead8 100%);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .visual-frame::before {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border: 1px dashed rgba(200, 138, 43, 0.45);
+      border-radius: 12px;
+      pointer-events: none;
+    }
+
+    .visual-emoji {
+      font-size: 46px;
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    .visual-caption {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .info-box {
+      background: #faf6ee;
+      border: 1px sol
+[12/12/2026 10:48 PM] Isoyev Bekzod: id var(--border);
+      border-radius: 14px;
+      padding: 15px 16px;
+    }
+
+    .info-box h4 {
+      font-size: 14px;
+      color: var(--primary-dark);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .info-box ul {
+      padding-left: 18px;
+      font-size: 14px;
+      color: var(--ink);
+    }
+
+    .info-box li {
+      margin-bottom: 5px;
+    }
+
+    .detail-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 28px 0 16px;
+      border-left: 5px solid var(--accent);
+      padding-left: 12px;
+    }
+
+    .section-head h2 {
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: 0 6px 18px rgba(23, 37, 42, 0.05);
+      transition: transform 0.18s, border-color 0.2s;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .card-icon {
+      font-size: 36px;
+    }
+
+    .region-pill {
+      background: #e9f3f5;
+      color: var(--primary-dark);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .card h3 {
+      font-size: 18px;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    .card p {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #efe7d6;
+    }
+
+    .price {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .card-btns {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-sm {
+      padding: 8px 12px;
+      font-size: 13px;
+      border-radius: 9px;
+    }
+
+    .guide-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .guide-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .guide-avatar {
+      font-size: 34px;
+      background: var(--accent-soft);
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+    }
+
+    .guide-meta {
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .guide-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid #efe7d6;
+    }
+
+    /* Buyurtma oynasi (Modal) */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 22, 26, 0.58);
+      z-index: 50;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--card);
+      border-radius: 20px;
+      max-width: 440px;
+      width: 100%;
+      padding: 24px;
+      border: 2px solid var(--accent);
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal h3 {
+      font-size: 20px;
+      color: var(--primary-dark);
+      margin-bottom: 12px;
+    }
+
+    .modal .field-group {
+      margin-bottom: 12px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      margin-top: 16px;
+    }
+
+    .confirm-msg {
+      display: none;
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 12px;
+      background: #e6f6ee;
+      color: var(--success);
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .confirm-msg.active {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="national-strip"></div>
+
+  <header>
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-badge">🕌</div>
+        <div>
+          <div class="brand-title">GlobalTour & Guides</div>
+          <div class="brand-sub" id="brandSub">Milliy mehmondo‘stlik va xalqaro sayohatlar</div>
+        </div>
+      </div>
+
+      <div class="lang-box">
+        <label for="langSelect" id="langLabel">Til:</label>
+        <select id="langSelect" onchange="changeLanguage(this.value)">
+          <option value="uz">🇺🇿 O‘zbekcha</option>
+          <option value="ru">🇷🇺 Русский</option>
+          <option value="en">🇬🇧 English</option>
+          <option value="zh">🇨🇳 中文 (Xitoy)</option>
+          <option value="ko">🇰🇷 한국어 (Koreys)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="hero">
+      <h1 id="heroTitle">Dunyoning istalgan nuqtasiga o‘z tilingizda sayohat qiling!</h1>
+      <p id="heroDesc">Qit’a va shaharni tanlang, «Kirish» nuqtasi orqali joyning rasmlari, diqqatga sazovor maskanlari va mahalliy gidlar haqida to‘liq ma’lumot oling.</p>
+    </div>
+  </header>
+
+  <!-- Shahar va Qit'a tanlash + Kirish nuqtasi -->
+  <section class="entry-selector-card">
+    <div class="selector-grid">
+      <div class="field-group">
+        <span id="continentLabel">1. Qit’ani tanlang</span>
+        <select id="continentSelect" onchange="onContinentChange()">
+          <option value="ALL" id="optAllContinents">Barcha qit’alar</option>
+          <option value="Asia">Osiyo (Asia)</option>
+          <option value="Europe">Yevropa (Europe)</option>
+          <option value="America">Amerika (America)</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <span id="cityLabel">2. Shaharni tanlang</span>
+        <select id="citySelect" onchange="syncSearchFromCity()">
+          <!-- JS orqali to'ldiriladi -->
+        </select>
+      </div>
+
+      <div class="field-group">
+        <span id="searchLabel">3. Kalit so‘z bilan qidirish</span>
+        <input type="text" id="searchInput" oninput="renderPlaces()" placeholder="Masalan: Samarqand, Seul, Pekin..." />
+      </div>
+
+      <div class="field-group">
+        <span id="enterHintLabel">4. Joyga kirish</span>
+        <button class="btn btn-enter" id="enterPointBtn" onclick="enterSelectedPlace()">
+          🚪 Kirish
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <main class="container">
+    <!-- Kirish nuqtasi bosilganda ochiladigan batafsil sahifa -->
+    <section class="place-detail-panel" id="placeDetailPanel">
+      <div class="detail-header">
+        <div>
+          <span class="detail-tag" id="detailTag">Kirish nuqtasi • Batafsil ma’lumot</span>
+          <h2 class="detail-title" id="detailTitle">Samarqand, O‘zbekiston</h2>
+          <p id="detailSummary" style="color: var(--muted); margin-top: 6px;"></p>
+        </div>
+        <div class="detail-price-box">
+          <span style="font-size: 12.5px; color: var(--muted);" id="detailPackageLabel">Sayohat paketi</span>
+          <strong id="detailPrice">$280</strong>
+          <small id="detailDuration" style="color: var(--muted);">5 kun / 4 kecha</small>
+        </div>
+      </div>
+
+      <!-- Joyning sahna rasmlari (milliy ramziy ko'rinish) -->
+      <div class="visual-gallery" id="detailGallery"></div>
+
+      <!-- Batafsil ma'lumotlar: Diqqatga sazovor joylar, Milliy taom/madaniyat, Maslahatlar -->
+      <div class="info-grid">
+        <div class="info-box">
+          <h4 id="highlightsTitle">🏛️ Ko‘rish kerak bo‘lgan joylar</h4>
+          <ul id="detailHighlights"></ul>
+        </div>
+        <div class="info-box">
+          <h4 id="cultureTitle">🍵 Milliy muhit va taomlar</h4>
+          <ul id="detailCulture"></ul>
+        </div>
+        <div cl
+[12/12/2026 10:48 PM] Isoyev Bekzod: ass="info-box">
+          <h4 id="tipsTitle">🧭 Sayohatchiga eslatma</h4>
+          <ul id="detailTips"></ul>
+        </div>
+      </div>
+
+      <div class="detail-actions">
+        <button class="btn btn-outline" id="closeDetailBtn" onclick="closePlaceDetail()">
+          ← Ro‘yxatga qaytish
+        </button>
+        <button class="btn btn-primary" id="detailBookBtn" onclick="openBookingFromDetail()">
+          ✈️ Turni band qilish
+        </button>
+      </div>
+    </section>
+
+    <!-- Maskanlar ro'yxati -->
+    <div class="section-head">
+      <h2 id="placesSectionTitle">Mashhur Sayohat Maskanlari va Narxlar</h2>
+    </div>
+    <div class="cards-grid" id="placesGrid"></div>
+
+    <!-- Gidlar ro'yxati -->
+    <div class="section-head">
+      <h2 id="guidesSectionTitle">Sizning Tilingizda So‘zlashuvchi Gidlar</h2>
+    </div>
+    <div class="cards-grid" id="guidesGrid"></div>
+  </main>
+
+  <!-- Band qilish oynasi -->
+  <div class="modal-backdrop" id="bookingModal">
+    <div class="modal">
+      <h3 id="modalTitle">Turni band qilish</h3>
+      <p id="modalSubtitle" style="font-size: 14px; color: var(--muted); margin-bottom: 14px;"></p>
+
+      <div class="field-group">
+        <span id="guestNameLabel">Ism-familiyangiz</span>
+        <input type="text" id="guestName" placeholder="Bekzod..." />
+      </div>
+
+      <div class="field-group">
+        <span id="guestPhoneLabel">Telefon yoki aloqa</span>
+        <input type="text" id="guestPhone" placeholder="+998 90 ..." />
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-outline btn-sm" onclick="closeBookingModal()" id="cancelBtn">Yopish</button>
+        <button class="btn btn-primary btn-sm" onclick="confirmBooking()" id="confirmBtn">Tasdiqlash</button>
+      </div>
+
+      <div class="confirm-msg" id="confirmMsg"></div>
+    </div>
+  </div>
+
+  <script>
+    const i18n = {
+      uz: {
+        brandSub: "Milliy mehmondo‘stlik va xalqaro sayohatlar",
+        langLabel: "Til:",
+        heroTitle: "Dunyoning istalgan nuqtasiga o‘z tilingizda sayohat qiling!",
+        heroDesc: "Qit’a va shaharni tanlang, «Kirish» nuqtasi orqali joyning rasmlari, diqqatga sazovor maskanlari va mahalliy gidlar haqida to‘liq ma’lumot oling.",
+        continentLabel: "1. Qit’ani tanlang",
+        allContinents: "Barcha qit’alar",
+        cityLabel: "2. Shaharni tanlang",
+        searchLabel: "3. Kalit so‘z bilan qidirish",
+        searchPlaceholder: "Masalan: Samarqand, Seul, Pekin...",
+        enterHintLabel: "4. Joyga kirish",
+        enterBtn: "Kirish",
+        detailTag: "Kirish nuqtasi • Joy haqida to‘liq ma’lumot",
+        packageLabel: "Sayohat paketi",
+        highlightsTitle: "🏛️ Diqqatga sazovor joylar",
+        cultureTitle: "🍵 Milliy muhit, an’ana va taomlar",
+        tipsTitle: "🧭 Sayohatchiga foydali tavsiya",
+        backToList: "Ro‘yxatga qaytish",
+        bookBtn: "Turni band qilish",
+        inspectBtn: "Kirish",
+        placesSection: "Mashhur Sayohat Maskanlari va Narxlar",
+        guidesSection: "Sizning Tilingizda So‘zlashuvchi Gidlar",
+        hireBtn: "Gidni yollash",
+        perDay: "/ kuniga",
+        languages: "Tillar:",
+        modalTitle: "Sayohatni rasmiylashtirish",
+        guestNameLabel: "Ism-familiyangiz",
+        guestPhoneLabel: "Telefon raqamingiz",
+        cancelBtn: "Yopish",
+        confirmBtn: "Tasdiqlash",
+        confirmText: (name, item) => Rahmat, ${name || "Mehmon"}! «${item}» bo‘yicha so‘rovingiz qabul qilindi.
+      },
+      ru: {
+        brandSub: "Национальное гостеприимство и мировые путешествия",
+        langLabel: "Язык:",
+        heroTitle: "Путешествуйте в любую точку мира на своём языке!",
+        heroDesc: "Выберите континент и город, нажмите «Вход», чтобы увидеть изображения места, достопримечательности и подробную информацию.",
+        continentLabel: "1. Выберите континент",
+        allContinents: "Все континенты",
+        cityLabel: "2. Выберите город",
+        searchLabel: "3. Поиск по ключевому слову",
+        searchPlaceholder: "Например: Самарканд, Сеул, Пекин...",
+        enterHintLabel: "4. Вход в локацию",
+        enterBtn: "Вход",
+        detailTag: "Точка входа • Подробно о локации",
+        packageLabel: "Турпакет",
+        highlightsTitle: "🏛️ Главные места",
+        cultureTitle: "🍵 Культура и кухня",
+        tipsTitle: "🧭 Совет путешественнику",
+        backToList: "К списку",
+        bookBtn: "Забронировать",
+        inspectBtn: "Вход",
+        placesSection: "Популярные направления и цены",
+        guidesSection: "Гиды на вашем языке",
+        hireBtn: "Нанять гида",
+        perDay: "/ в день",
+        languages: "Языки:",
+        modalTitle: "Оформление заявки",
+        guestNameLabel: "Ваше имя",
+        guestPhoneLabel: "Ваш телефон",
+        cancelBtn: "Закрыть",
+        confirmBtn: "Подтвердить",
+        confirmText: (name, item) => Спасибо, ${name || "Гость"}! Заявка по «${item}» принята.
+      },
+      en: {
+        brandSub: "Warm hospitality & guided journeys worldwide",
+        langLabel: "Language:",
+        heroTitle: "Travel anywhere in the world in your own language!",
+        heroDesc: "Pick a continent and city, then press “Enter” to explore scene visuals, key landmarks, culture, and full details.",
+        continentLabel: "1. Choose continent",
+        allContinents: "All continents",
+        cityLabel: "2. Choose city",
+        searchLabel: "3. Search by keyword",
+        searchPlaceholder: "e.g. Samarkand, Seoul, Beijing...",
+        enterHintLabel: "4. Location entry",
+        enterBtn: "Enter",
+        detailTag: "Entry Point • Destination Overview",
+        packageLabel: "Travel package",
+        highlightsTitle: "🏛️ Must-see landmarks",
+        cultureTitle: "🍵 Local heritage & food",
+        tipsTitle: "🧭 Traveler notes",
+        backToList: "Back to list",
+        bookBtn: "Book tour",
+        inspectBtn: "Enter",
+        placesSection: "Popular Destinations & Prices",
+        guidesSection: "Guides Speaking Your Language",
+        hireBtn: "Hire guide",
+        perDay: "/ day",
+        languages: "Languages:",
+        modalTitle: "Complete your booking",
+        guestNameLabel: "Your full name",
+        guestPhoneLabel: "Phone or contact",
+        cancelBtn: "Close",
+        confirmBtn: "Confirm",
+        confirmText: (name, item) => Thank you, ${name || "Guest"}! Your request for “${item}” has been received.
+      },
+      zh: {
+        brandSub: "地道礼遇与全球精选跟团游",
+        langLabel: "语言：",
+        heroTitle: "用您熟悉的语言畅游世界每一个角落！",
+        heroDesc: "选择大洲和城市，点击“进入”即可查看景点画面、特色推荐、文化美食与完整介绍。",
+        continentLabel: "1. 选择大洲",
+        allContinents: "所有大洲",
+        cityLabel: "2. 选择城市",
+        searchLabel: "3. 关键词搜索",
+        searchPlaceholder: "例如：撒马尔罕、首尔、北京...",
+        enterHintLabel: "4. 目的地入口",
+        enterBtn: "进入",
+        detailTag: "入口详情 • 目的地全览",
+        packageLabel: "旅游套餐",
+        highlightsTitle: "🏛️ 必游地标",
+        cultureTitle: "🍵 民俗文化与美食",
+        tipsTitle: "🧭 出行贴士",
+        backToList: "返回列表",
+        bookBtn: "立即预订",
+        inspectBtn: "进入",
+        placesSection: "热门目的地与价格",
+        guidesSection: "懂您语言的专属导游",
+        hireBtn: "预约导游",
+        perDay: "/ 天",
+        languages: "语言：",
+        modalTitle: "提交行程预约",
+        guestNameLabel: "您的姓名",
+        guestPhoneLabel: "联系电话",
+        cancelBtn: "关闭",
+        confirmBtn: "确认提交",
+        confirmText: (name, item) => 感谢您，${name || "贵宾"}！已收到您关于“${item}”的预约。
+      },
+      ko: {
+        brandSub: "정겨운 환대와 맞춤형 세계 여행",
+        langLabel: "언어:",
+        heroTitle: "원하는 언어로 세계 어디든 여행하세요!",
+        heroDesc: "대륙과 도시를 고른 뒤 ‘입장’을 누르면 장소 이미지, 명소, 문화·먹거리와 상세 정보를 바로 확인할 수 있습니다.",
+        continentLabel: "1. 대륙 선택",
+        allContinents: "전체 대륙",
+        cityLabel: "2. 도시 선택",
+        searchLabel: "3. 키워드 검색",
+        searchPlaceholder: "예: 사마르칸트, 서울, 베이징...",
+        enterHintLabel: "4. 장소 입장",
+        enterBtn: "입장",
+        detailTag: "입장 포인트 • 상세 안내",
+        packageLabel: "여행 패키지",
+        highlightsTitle: "🏛️ 주요 명소",
+        cultureTitle: "🍵 문화와 먹거리",
+        tipsTitle: "🧭 여행 팁",
+        backToList: "목록으로",
+        bookBtn: "예약하기",
+        inspectBtn: "입장",
+        placesSection: "인기 여행지 및 요금",
+        guidesS
+[12/12/2026 10:48 PM] Isoyev Bekzod: ection: "맞춤 언어 가이드",
+        hireBtn: "가이드 예약",
+        perDay: "/ 일",
+        languages: "언어:",
+        modalTitle: "여행 신청",
+        guestNameLabel: "성함",
+        guestPhoneLabel: "연락처",
+        cancelBtn: "닫기",
+        confirmBtn: "확인",
+        confirmText: (name, item) => 감사합니다, ${name || "고객"}님! ‘${item}’ 신청이 접수되었습니다.
+      }
+    };
+
+    const places = [
+      {
+        id: "samarkand",
+        continent: "Asia",
+        icon: "🕌",
+        price: "$280",
+        duration: { uz: "5 kun / 4 kecha", ru: "5 дней / 4 ночи", en: "5 days / 4 nights", zh: "5天4晚", ko: "5일 4박" },
+        name: {
+          uz: "Samarqand, O‘zbekiston",
+          ru: "Самарканд, Узбекистан",
+          en: "Samarkand, Uzbekistan",
+          zh: "乌兹别克斯坦·撒马尔罕",
+          ko: "우즈베키스탄 사마르칸트"
+        },
+        summary: {
+          uz: "Buyuk Ipak yo‘li gavhari: feruza gumbazlar, Registon maydoni va qadimiy sharqona mehmondo‘stlik.",
+          ru: "Жемчужина Шёлкового пути: бирюзовые купола, площадь Регистан и восточное гостеприимство.",
+          en: "Pearl of the Silk Road: turquoise domes, Registan Square, and warm Central Asian hospitality.",
+          zh: "丝绸之路明珠：绿松石穹顶、列吉斯坦广场与热情好客的丝路风情。",
+          ko: "실크로드의 보석: 터키석 돔, 레기스탄 광장과 따뜻한 환대가 어우러진 도시."
+        },
+        gallery: [
+          { icon: "🕌", caption: { uz: "Registon maydoni va madrasalar", ru: "Площадь Регистан", en: "Registan Square", zh: "列吉斯坦广场", ko: "레기스탄 광장" } },
+          { icon: "🫖", caption: { uz: "Milliy choyxona va non", ru: "Чайхана и лепёшки", en: "Traditional tea & bread", zh: "传统茶室与馕饼", ko: "전통 찻집과 빵" } },
+          { icon: "✨", caption: { uz: "Kecha yoritilgan gumbazlar", ru: "Вечерняя подсветка", en: "Evening illuminated domes", zh: "夜幕下的穹顶", ko: "야간 조명 돔" } }
+        ],
+        highlights: {
+          uz: ["Registon ansambli (Ulug‘bek, Sherdor, Tillakori)", "Shohi Zinda maqbaralar majmuasi", "Siyob bozori va hunarmandchilik rastalari"],
+          ru: ["Ансамбль Регистан", "Мемориальный комплекс Шахи-Зинда", "Сиабский базар и ремесленные ряды"],
+          en: ["Registan architectural ensemble", "Shah-i-Zinda avenue of mausoleums", "Siab Bazaar and local crafts"],
+          zh: ["列吉斯坦建筑群", "夏伊津达陵墓群", "锡亚卜集市与手工艺摊位"],
+          ko: ["레기스탄 건축군", "샤히진다 영묘 단지", "시아브 시장과 공예품"]
+        },
+        culture: {
+          uz: ["Samarqand oshi va issiq patir non", "Ko‘k choy va milliy kashtachilik (suzane)", "Dutor va milliy kuy-qo‘shiqlar"],
+          ru: ["Самаркандский плов и горячие лепёшки", "Зелёный чай и вышивка сюзане", "Национальная музыка и традиции"],
+          en: ["Samarkand pilaf and freshly baked bread", "Green tea and traditional suzani embroidery", "Local music and heritage"],
+          zh: ["撒马尔罕抓饭与现烤馕饼", "绿茶与传统苏扎尼刺绣", "民族音乐与传统礼俗"],
+          ko: ["사마르칸트 플로프와 화덕 빵", "녹차와 전통 수자니 자수", "전통 음악과 문화"]
+        },
+        tips: {
+          uz: ["Bahor va kuz oylari sayohat uchun eng qulay", "Tarixiy maskanlarda qulay poyabzal kiying", "Bozorda mah
